@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Train Station Timetable Manager</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #2c3e50, #3498db);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .form-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            border-left: 4px solid #3498db;
+        }
+        
+        .form-section h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .form-group label {
+            font-weight: 600;
+            color: #34495e;
+            margin-bottom: 8px;
+        }
+        
+        .form-group input, .form-group select {
+            padding: 12px;
+            border: 2px solid #e1e8ed;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+        }
+        
+        .btn-danger:hover {
+            box-shadow: 0 5px 15px rgba(231, 76, 60, 0.3);
+        }
+        
+        .timetables-section {
+            margin-top: 30px;
+        }
+        
+        .timetable-card {
+            background: white;
+            border: 1px solid #e1e8ed;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            transition: transform 0.2s;
+        }
+        
+        .timetable-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+        
+        .timetable-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #ecf0f1;
+        }
+        
+        .timetable-title {
+            font-size: 1.3em;
+            color: #2c3e50;
+            font-weight: 600;
+        }
+        
+        .timetable-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .info-label {
+            font-weight: 600;
+            color: #7f8c8d;
+        }
+        
+        .info-value {
+            color: #2c3e50;
+        }
+        
+        .schedule-preview {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #3498db;
+        }
+        
+        .schedule-preview h4 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        .time-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        
+        .time-badge {
+            background: #3498db;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.9em;
+            font-weight: 500;
+        }
+        
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .alert-success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        
+        .alert-error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        
+        .api-info {
+            background: #e8f4f8;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 30px;
+            border-left: 4px solid #17a2b8;
+        }
+        
+        .api-info h3 {
+            color: #0c5460;
+            margin-bottom: 15px;
+        }
+        
+        .api-endpoint {
+            background: #ffffff;
+            padding: 10px;
+            border-radius: 5px;
+            font-family: monospace;
+            color: #495057;
+            margin: 5px 0;
+            border: 1px solid #dee2e6;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #6c757d;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #6c757d;
+        }
+        
+        .empty-state h3 {
+            margin-bottom: 10px;
+            color: #495057;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚂 Train Station Timetable Manager</h1>
+            <p>Create and manage train departure schedules with automatic JSON feed generation</p>
+        </div>
+        
+        <div class="content">
+            <!-- Alert container for messages -->
+            <div id="alertContainer"></div>
+            
+            <!-- Timetable Creation Form -->
+            <div class="form-section">
+                <h2>📋 Create New Timetable</h2>
+                <form id="timetableForm">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="line">Railway Line</label>
+                            <input type="text" id="line" name="line" required placeholder="e.g., Central Line" />
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="destination">Destination</label>
+                            <input type="text" id="destination" name="destination" required placeholder="e.g., London Paddington" />
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="carriages">Number of Carriages</label>
+                            <input type="number" id="carriages" name="carriages" required min="1" max="20" placeholder="e.g., 8" />
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="first_service">First Service Time</label>
+                            <input type="time" id="first_service" name="first_service" required />
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="frequency">Frequency (minutes)</label>
+                            <input type="number" id="frequency" name="frequency" required min="1" max="1440" placeholder="e.g., 15" />
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn">Create Timetable</button>
+                </form>
+            </div>
+            
+            <!-- Existing Timetables -->
+            <div class="timetables-section">
+                <h2>📅 Current Timetables</h2>
+                <div id="timetablesList">
+                    <div class="loading">Loading timetables...</div>
+                </div>
+            </div>
+            
+            <!-- API Information -->
+            <div class="api-info">
+                <h3>🔗 API Endpoints</h3>
+                <p><strong>JSON Feed (Public):</strong></p>
+                <div class="api-endpoint">GET /feed.json</div>
+                
+                <p><strong>All Timetables:</strong></p>
+                <div class="api-endpoint">GET /api/timetables</div>
+                
+                <p><strong>Create Timetable:</strong></p>
+                <div class="api-endpoint">POST /api/timetables</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // State management
+        let timetables = [];
+        
+        // DOM elements
+        const form = document.getElementById('timetableForm');
+        const timetablesList = document.getElementById('timetablesList');
+        const alertContainer = document.getElementById('alertContainer');
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            loadTimetables();
+            
+            // Set default first service time to current time
+            const now = new Date();
+            const timeString = now.toTimeString().slice(0, 5);
+            document.getElementById('first_service').value = timeString;
+        });
+        
+        // Form submission
+        form.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(form);
+            const data = Object.fromEntries(formData);
+            
+            try {
+                const response = await fetch('/api/timetables', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    showAlert('Timetable created successfully!', 'success');
+                    form.reset();
+                    
+                    // Reset first service time to current time
+                    const now = new Date();
+                    const timeString = now.toTimeString().slice(0, 5);
+                    document.getElementById('first_service').value = timeString;
+                    
+                    loadTimetables();
+                } else {
+                    showAlert(result.error || 'Failed to create timetable', 'error');
+                }
+            } catch (error) {
+                showAlert('Network error: ' + error.message, 'error');
+            }
+        });
+        
+        // Load timetables
+        async function loadTimetables() {
+            try {
+                const response = await fetch('/api/timetables');
+                const result = await response.json();
+                
+                if (response.ok) {
+                    timetables = result.data;
+                    renderTimetables();
+                } else {
+                    showAlert('Failed to load timetables', 'error');
+                    timetablesList.innerHTML = '<div class="empty-state"><h3>Failed to load timetables</h3></div>';
+                }
+            } catch (error) {
+                showAlert('Network error: ' + error.message, 'error');
+                timetablesList.innerHTML = '<div class="empty-state"><h3>Network error</h3></div>';
+            }
+        }
+        
+        // Render timetables
+        function renderTimetables() {
+            if (timetables.length === 0) {
+                timetablesList.innerHTML = `
+                    <div class="empty-state">
+                        <h3>No timetables created yet</h3>
+                        <p>Create your first timetable using the form above</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            const html = timetables.map(timetable => `
+                <div class="timetable-card">
+                    <div class="timetable-header">
+                        <div class="timetable-title">${timetable.line} → ${timetable.destination}</div>
+                        <button class="btn btn-danger" onclick="deleteTimetable(${timetable.id})">Delete</button>
+                    </div>
+                    
+                    <div class="timetable-info">
+                        <div class="info-item">
+                            <span class="info-label">🚃 Carriages:</span>
+                            <span class="info-value">${timetable.carriages}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">🕐 First Service:</span>
+                            <span class="info-value">${timetable.first_service}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">⏱️ Frequency:</span>
+                            <span class="info-value">Every ${timetable.frequency} minutes</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">📅 Created:</span>
+                            <span class="info-value">${new Date(timetable.created_at).toLocaleString()}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="schedule-preview">
+                        <h4>Next 10 Departures:</h4>
+                        <div class="time-list">
+                            ${timetable.schedule.slice(0, 10).map(time => `<span class="time-badge">${time}</span>`).join('')}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            
+            timetablesList.innerHTML = html;
+        }
+        
+        // Delete timetable
+        async function deleteTimetable(id) {
+            if (!confirm('Are you sure you want to delete this timetable?')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/timetables/${id}`, {
+                    method: 'DELETE'
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    showAlert('Timetable deleted successfully!', 'success');
+                    loadTimetables();
+                } else {
+                    showAlert(result.error || 'Failed to delete timetable', 'error');
+                }
+            } catch (error) {
+                showAlert('Network error: ' + error.message, 'error');
+            }
+        }
+        
+        // Show alert
+        function showAlert(message, type) {
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${type}`;
+            alert.textContent = message;
+            
+            alertContainer.innerHTML = '';
+            alertContainer.appendChild(alert);
+            
+            // Auto-hide after 5 seconds
+            setTimeout(() => {
+                alert.remove();
+            }, 5000);
+        }
+    </script>
+</body>
+</html>
